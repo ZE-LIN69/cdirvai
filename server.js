@@ -16,7 +16,7 @@ const partnerOf = new Map();
 async function askAI(text) {
   if (!GEMINI_KEY) return "Missing GEMINI_API_KEY on Render.";
 
-  const modelsToTry = [GEMINI_MODEL, "gemini-3.6-flash"].filter(
+  const modelsToTry = [GEMINI_MODEL, "gemini-3.8-flash"].filter(
     (v, i, a) => v && a.indexOf(v) === i
   );
   const isBearer = GEMINI_KEY.startsWith("AQ.");
