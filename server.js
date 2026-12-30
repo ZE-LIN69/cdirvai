@@ -6,8 +6,26 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
+const GEMINI_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+
 let waiting = null;
+const modeOf = new Map();
 const partnerOf = new Map();
+
+async function askAI(text) {
+  if (!GEMINI_KEY) return "Add GEMINI_API_KEY in Render Environment variables first.";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text }] }]
+    })
+  });
+  const data = await res.json();
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || "No reply.";
+}
 
 function pair(socket) {
   if (waiting && waiting.id !== socket.id && waiting.connected) {
@@ -32,28 +50,51 @@ function unpair(socket, requeue = false) {
     const partner = io.sockets.sockets.get(partnerId);
     if (partner) {
       partner.emit("left");
-      if (requeue) pair(partner);
+      if (requeue && modeOf.get(partner.id) === "human") pair(partner);
     }
   }
 }
 
 io.on("connection", (socket) => {
+  modeOf.set(socket.id, "human");
   pair(socket);
-  socket.on("msg", (text) => {
-    const p = partnerOf.get(socket.id);
-    if (p && typeof text === "string" && text.trim()) {
-      io.to(p).emit("msg", text.trim().slice(0, 500));
-    }
+
+  socket.on("mode", (mode) => {
+    mode = mode === "ai" ? "ai" : "human";
+    modeOf.set(socket.id, mode);
+    unpair(socket, true);
+    if (mode === "ai") socket.emit("ai_ready");
+    else pair(socket);
   });
+
+  socket.on("msg", async (text) => {
+    if (typeof text !== "string" || !text.trim()) return;
+    const clean = text.trim().slice(0, 500);
+    if (modeOf.get(socket.id) === "ai") {
+      socket.emit("seen");
+      const reply = await askAI(clean);
+      socket.emit("msg", reply);
+      return;
+    }
+    const p = partnerOf.get(socket.id);
+    if (p) io.to(p).emit("msg", clean);
+  });
+
   socket.on("seen", () => {
     const p = partnerOf.get(socket.id);
     if (p) io.to(p).emit("seen");
   });
+
   socket.on("next", () => {
     unpair(socket, true);
-    pair(socket);
+    if (modeOf.get(socket.id) === "ai") socket.emit("ai_ready");
+    else pair(socket);
   });
-  socket.on("disconnect", () => unpair(socket, false));
+
+  socket.on("disconnect", () => {
+    modeOf.delete(socket.id);
+    unpair(socket, false);
+  });
 });
 
 const PORT = process.env.PORT || 3000;
