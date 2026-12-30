@@ -55,7 +55,16 @@ function unpair(socket, requeue = false) {
   }
 }
 
-io.on("connection", (socket) => {
+io.on("connection", async (socket) => {
+  const ip = (socket.handshake.headers["x-forwarded-for"] || socket.handshake.address || "").split(",")[0].trim();
+  try {
+    const r = await fetch(`https://ipapi.co/${ip}/json/`);
+    const j = await r.json();
+    console.log("User loc:", socket.id, ip, j.city, j.region, j.country_name);
+  } catch {
+    console.log("User ip:", socket.id, ip);
+  }
+
   modeOf.set(socket.id, "human");
   pair(socket);
 
