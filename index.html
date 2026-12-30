@@ -3,22 +3,22 @@
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stranger + AI Chat</title>
-<style>
-  body { margin:0; height:100dvh; overflow:hidden; font-family:system-ui; background:#0c1f16; color:#eef5f0; display:flex; justify-content:center; }
+  <style>
+  body { margin:0; height:100dvh; overflow:hidden; font-family:system-ui; background:#000000; color:#ffffff; display:flex; justify-content:center; }
   .app { width:100%; max-width:440px; height:100%; display:flex; flex-direction:column; padding:12px; gap:10px; box-sizing:border-box; }
   .top, form { flex-shrink:0; display:flex; gap:8px; align-items:center; }
-  .top { background:#132c20; padding:10px 12px; border-radius:14px; }
-  .status { flex:1; font-weight:700; font-size:14px; }
+  .top { background:#1b1b1b; padding:10px 12px; border-radius:14px; border:1px solid #292929; }
+  .status { flex:1; font-weight:700; font-size:14px; color:#ff9900; }
   .log { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
   .b { max-width:78%; padding:10px 14px; border-radius:16px; white-space:pre-wrap; }
-  .me { align-self:flex-end; background:#22b573; color:#062014; font-weight:600; }
-  .them { align-self:flex-start; background:#1b3a2b; }
-  .seen { align-self:flex-end; font-size:11px; color:#4ce09b; }
+  .me { align-self:flex-end; background:#ff9900; color:#000000; font-weight:700; }
+  .them { align-self:flex-start; background:#1f1f1f; color:#ffffff; border:1px solid #333333; }
+  .seen { align-self:flex-end; font-size:11px; color:#ff9900; }
   button, input { border:none; border-radius:999px; padding:11px 14px; font-size:14px; }
-  input { flex:1; min-width:0; background:#132c20; color:#fff; outline:none; }
-  .mode { background:#1b3a2b; color:#eef5f0; font-weight:700; }
-  .next { background:#fff; color:#0c1f16; font-weight:700; }
-  .send { background:#22b573; color:#062014; font-weight:700; }
+  input { flex:1; min-width:0; background:#1b1b1b; color:#ffffff; outline:none; border:1px solid #333333; }
+  .mode { background:#ff9900; color:#000000; font-weight:700; }
+  .next { background:#ffffff; color:#000000; font-weight:700; }
+  .send { background:#ff9900; color:#000000; font-weight:700; }
 </style>
 </head>
 <body>
