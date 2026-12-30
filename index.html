@@ -2,26 +2,31 @@
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stranger Chat</title>
+  <title>Stranger + AI Chat</title>
   <style>
     body { margin:0; font-family:system-ui; background:#0c1f16; color:#eef5f0; display:flex; justify-content:center; }
     .app { width:100%; max-width:440px; height:100vh; display:flex; flex-direction:column; padding:12px; gap:10px; box-sizing:border-box; }
-    .status { background:#132c20; padding:12px; border-radius:14px; font-weight:700; }
+    .top { display:flex; gap:8px; align-items:center; background:#132c20; padding:10px 12px; border-radius:14px; }
+    .status { flex:1; font-weight:700; font-size:14px; }
     .log { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
-    .b { max-width:78%; padding:10px 14px; border-radius:16px; }
+    .b { max-width:78%; padding:10px 14px; border-radius:16px; white-space:pre-wrap; }
     .me { align-self:flex-end; background:#22b573; color:#062014; font-weight:600; }
     .them { align-self:flex-start; background:#1b3a2b; }
     .seen { align-self:flex-end; font-size:11px; color:#4ce09b; }
     form { display:flex; gap:8px; }
-    button, input { border:none; border-radius:999px; padding:12px 14px; font-size:15px; }
+    button, input { border:none; border-radius:999px; padding:11px 14px; font-size:14px; }
     input { flex:1; background:#132c20; color:#fff; outline:none; }
+    .mode { background:#1b3a2b; color:#eef5f0; font-weight:700; }
     .next { background:#fff; color:#0c1f16; font-weight:700; }
     .send { background:#22b573; color:#062014; font-weight:700; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="status" id="status">Connecting...</div>
+    <div class="top">
+      <div class="status" id="status">Connecting...</div>
+      <button type="button" class="mode" id="modeBtn">AI Chat</button>
+    </div>
     <div class="log" id="log"></div>
     <form id="f">
       <button type="button" class="next" id="next">Next</button>
@@ -31,13 +36,13 @@
   </div>
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <script>
-    // PASTE YOUR RENDER SERVER LINK INSIDE THE QUOTES BELOW:
     const SERVER_URL = "https://YOUR-SERVER-NAME.onrender.com";
-
     const socket = io(SERVER_URL);
     const status = document.getElementById("status");
     const log = document.getElementById("log");
     const inp = document.getElementById("inp");
+    const modeBtn = document.getElementById("modeBtn");
+    let mode = "human";
     let seenEl = null;
 
     function add(text, cls) {
@@ -49,13 +54,21 @@
       return d;
     }
 
+    modeBtn.onclick = () => {
+      mode = mode === "human" ? "ai" : "human";
+      modeBtn.textContent = mode === "ai" ? "Stranger" : "AI Chat";
+      log.innerHTML = "";
+      socket.emit("mode", mode);
+    };
+
     socket.on("waiting", () => { log.innerHTML = ""; status.textContent = "Looking for a friend..."; });
     socket.on("matched", () => { log.innerHTML = ""; status.textContent = "Connected! Say hi."; });
+    socket.on("ai_ready", () => { log.innerHTML = ""; status.textContent = "AI Chat ready."; });
     socket.on("left", () => { status.textContent = "They left. Tap Next."; });
-    socket.on("msg", (t) => { add(t, "them"); socket.emit("seen"); });
+    socket.on("msg", (t) => { add(t, "them"); if (mode === "human") socket.emit("seen"); });
     socket.on("seen", () => { if (seenEl) seenEl.textContent = "Seen"; });
 
-    document.getElementById("next").onclick = () => socket.emit("next");
+    document.getElementById("next").onclick = () => { log.innerHTML = ""; socket.emit("next"); };
     document.getElementById("f").onsubmit = (e) => {
       e.preventDefault();
       if (!inp.value.trim()) return;
