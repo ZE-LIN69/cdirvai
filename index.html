@@ -3,23 +3,23 @@
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stranger + AI Chat</title>
-  <style>
-    body { margin:0; font-family:system-ui; background:#0c1f16; color:#eef5f0; display:flex; justify-content:center; }
-    .app { width:100%; max-width:440px; height:100vh; display:flex; flex-direction:column; padding:12px; gap:10px; box-sizing:border-box; }
-    .top { display:flex; gap:8px; align-items:center; background:#132c20; padding:10px 12px; border-radius:14px; }
-    .status { flex:1; font-weight:700; font-size:14px; }
-    .log { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
-    .b { max-width:78%; padding:10px 14px; border-radius:16px; white-space:pre-wrap; }
-    .me { align-self:flex-end; background:#22b573; color:#062014; font-weight:600; }
-    .them { align-self:flex-start; background:#1b3a2b; }
-    .seen { align-self:flex-end; font-size:11px; color:#4ce09b; }
-    form { display:flex; gap:8px; }
-    button, input { border:none; border-radius:999px; padding:11px 14px; font-size:14px; }
-    input { flex:1; background:#132c20; color:#fff; outline:none; }
-    .mode { background:#1b3a2b; color:#eef5f0; font-weight:700; }
-    .next { background:#fff; color:#0c1f16; font-weight:700; }
-    .send { background:#22b573; color:#062014; font-weight:700; }
-  </style>
+<style>
+  body { margin:0; height:100dvh; overflow:hidden; font-family:system-ui; background:#0c1f16; color:#eef5f0; display:flex; justify-content:center; }
+  .app { width:100%; max-width:440px; height:100%; display:flex; flex-direction:column; padding:12px; gap:10px; box-sizing:border-box; }
+  .top, form { flex-shrink:0; display:flex; gap:8px; align-items:center; }
+  .top { background:#132c20; padding:10px 12px; border-radius:14px; }
+  .status { flex:1; font-weight:700; font-size:14px; }
+  .log { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+  .b { max-width:78%; padding:10px 14px; border-radius:16px; white-space:pre-wrap; }
+  .me { align-self:flex-end; background:#22b573; color:#062014; font-weight:600; }
+  .them { align-self:flex-start; background:#1b3a2b; }
+  .seen { align-self:flex-end; font-size:11px; color:#4ce09b; }
+  button, input { border:none; border-radius:999px; padding:11px 14px; font-size:14px; }
+  input { flex:1; min-width:0; background:#132c20; color:#fff; outline:none; }
+  .mode { background:#1b3a2b; color:#eef5f0; font-weight:700; }
+  .next { background:#fff; color:#0c1f16; font-weight:700; }
+  .send { background:#22b573; color:#062014; font-weight:700; }
+</style>
 </head>
 <body>
   <div class="app">
